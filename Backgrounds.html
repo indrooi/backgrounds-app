@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backgrounds</title>
+<meta name="claude:search" content="A full-screen wallpaper app with 60 colorful backgrounds in five styles. Swipe, use the arrow keys or pick from the thumbnail strip, with random and auto-change buttons. Tap an empty area to hide the controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<style>
+:root{--ink:#fff;--soft:rgba(255,255,255,.78);--glass:rgba(12,10,28,.38);--edge:rgba(255,255,255,.28);--gold1:#fff2b8;--gold2:#ffc24a;--gold3:#ff8a3d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0b0a1a;color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;transition:opacity 1.1s ease;background-size:cover}
+.bg.off{opacity:0}
+.scrim{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.05),rgba(0,0,0,.5) 100%);pointer-events:none}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:18px 16px 14px;touch-action:pan-y}
+.top{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center}
+.chip{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:8px 16px;font-size:15px}
+.hero{text-align:center;padding:0 8px}
+h1{font-family:'Reem Kufi',Tahoma,sans-serif;font-weight:700;font-size:clamp(76px,24vw,190px);line-height:1.05;margin:0;background:linear-gradient(100deg,var(--gold1),var(--gold2),var(--gold3),var(--gold2),var(--gold1));background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(0,0,0,.55));animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-240% 0}}
+.sub{margin:6px 0 0;font-size:clamp(17px,4.6vw,24px);text-shadow:0 2px 12px rgba(0,0,0,.6);color:var(--soft)}
+.panel{width:100%;max-width:560px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:28px;padding:14px}
+.now{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.now b{font-size:20px;font-weight:600;display:block}
+.now span{font-size:14px;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--edge);background:rgba(255,255,255,.12);border-radius:999px;min-height:46px;min-width:46px;padding:0 18px;transition:transform .15s,background .2s}
+button:hover{background:rgba(255,255,255,.24)}
+button:active{transform:scale(.94)}
+button:focus-visible,.th:focus-visible{outline:3px solid var(--gold1);outline-offset:2px}
+.go{background:linear-gradient(135deg,var(--gold2),var(--gold3));color:#2a1200;border:0;font-weight:700}
+.go:hover{background:linear-gradient(135deg,var(--gold1),var(--gold2))}
+.row{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.row button[aria-pressed=true]{background:#fff;color:#1a1033}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 4px;margin-top:4px;scroll-snap-type:x proximity;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.th{flex:0 0 64px;height:64px;border-radius:18px;border:2px solid transparent;scroll-snap-align:center;cursor:pointer;padding:0}
+.th[aria-current=true]{border-color:#fff;transform:scale(1.14);box-shadow:0 0 0 3px rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.5)}
+.panel{transition:opacity .3s,transform .3s}.hide .panel{opacity:0;transform:translateY(30px);pointer-events:none}
+@media (prefers-reduced-motion:reduce){h1{animation:none}.bg{transition:none}}
+</style>
+</head>
+<body>
+<div class="bg" id="a"></div><div class="bg off" id="b"></div>
+<main id="app">
+  <section class="panel" id="panel" aria-label="Choose background">
+    <div class="now">
+      <button id="prev" aria-label="Previous background">‹</button>
+      <div style="text-align:center"><b id="name"></b><span id="count"></span></div>
+      <button id="next" aria-label="Next background">›</button>
+    </div>
+    <div class="row">
+      <button class="go" id="rand">Random</button>
+      <button id="auto" aria-pressed="false">Auto</button>
+    </div>
+    <div class="strip" id="strip" role="list"></div>
+  </section>
+</main>
+<script>
+const N=60;
+const pal=[
+["غروب الصحراء","#ff5e3a","#ffb347","#7a1f5c"],
+["ليل مسقط","#1b1464","#5b3cc4","#e0589c"],
+["بحر عُمان","#00c6ff","#0072ff","#0a2a6b"],
+["زمرد","#0fbf7a","#00734d","#d8ff7a"],
+["ياقوت","#ff2e63","#8e0a3a","#ffb3c7"],
+["ذهب ملكي","#ffd35a","#b8791a","#3d2400"],
+["بنفسج","#b44cff","#4a1fb8","#ff9bf5"],
+["جمر","#ff3b1f","#ffb000","#2b0a0a"],
+["فجر","#ffd1dc","#9fb8ff","#ff9a8b"],
+["ثلج","#e8f6ff","#7fc8f8","#3d5a9e"],
+["نيون","#00ffd5","#ff00e6","#14004d"],
+["عنبر","#ffa94d","#c2410c","#431407"]];
+const sty=["Gradient","Aurora","Swirl","Stripes","Sunrise"];
+const names=["Desert Sunset","Midnight","Ocean","Emerald","Ruby","Royal Gold","Violet","Ember","Dawn","Frost","Neon","Amber"];
+function css(i){
+  const [,c1,c2,c3]=pal[i%12],s=Math.floor(i/12);
+  if(s===0)return `linear-gradient(${135+i*7}deg,${c1},${c2} 55%,${c3})`;
+  if(s===1)return `radial-gradient(at 18% 20%,${c1},transparent 58%),radial-gradient(at 82% 28%,${c2},transparent 58%),radial-gradient(at 50% 92%,${c3},transparent 62%),#0b0a1a`;
+  if(s===2)return `conic-gradient(from ${i*23}deg at 50% 60%,${c1},${c2},${c3},${c1})`;
+  if(s===3)return `radial-gradient(circle at 70% 20%,${c3}cc,transparent 55%),repeating-linear-gradient(${45+i*5}deg,${c1} 0 46px,${c2} 46px 92px)`;
+  return `radial-gradient(rgba(255,255,255,.18) 1.5px,transparent 2px) 0 0/26px 26px,radial-gradient(circle at 50% 112%,${c1},${c2} 48%,${c3} 100%)`;
+}
+const A=document.getElementById('a'),B=document.getElementById('b');
+const strip=document.getElementById('strip'),nameEl=document.getElementById('name'),countEl=document.getElementById('count');
+const ar=n=>n.toLocaleString('ar-EG');
+let cur=0,front=A,timer=null;
+for(let i=0;i<N;i++){
+  const t=document.createElement('button');
+  t.className='th';t.style.background=css(i);t.setAttribute('role','listitem');
+  t.setAttribute('aria-label',`${names[i%12]} ${sty[Math.floor(i/12)]}`);
+  t.onclick=()=>show(i);strip.appendChild(t);
+}
+function show(i){
+  cur=(i+N)%N;
+  const back=front===A?B:A;
+  back.style.background=css(cur);back.style.backgroundSize='';
+  back.classList.remove('off');front.classList.add('off');front=back;
+  nameEl.textContent=`${names[cur%12]} ${sty[Math.floor(cur/12)]}`;
+  countEl.textContent=`${cur+1} / ${N}`;
+  [...strip.children].forEach((t,k)=>t.setAttribute('aria-current',k===cur));
+  strip.children[cur].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  try{localStorage.setItem('legend-bg',cur)}catch(e){}
+}
+const next=()=>show(cur+1),prev=()=>show(cur-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+document.getElementById('rand').onclick=()=>{let r;do{r=Math.floor(Math.random()*N)}while(r===cur);show(r)};
+const autoBtn=document.getElementById('auto');
+autoBtn.onclick=()=>{
+  const on=autoBtn.getAttribute('aria-pressed')!=='true';
+  autoBtn.setAttribute('aria-pressed',on);
+  clearInterval(timer);if(on)timer=setInterval(next,3500);
+};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
+let x0=null;const app=document.getElementById('app');
+app.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+app.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>60){d<0?next():prev()}});
+let start=0;try{const v=parseInt(localStorage.getItem('legend-bg'));if(v>=0&&v<N)start=v}catch(e){}
+show(start);
+app.addEventListener('click',e=>{if(e.target===app)app.classList.toggle('hide')});
+</script>
+</body>
+</html>
